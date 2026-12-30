@@ -62,25 +62,3 @@ inline Settings askSettings() {
 
     return settings;
 }
-
-//3.New password for Wi-Fi (старый пароль есть в коде, его все знают)
-inline void askPassword(auth::Auth &accounts) {
-    cout<<endl<<"Professor still has the demo password, choose a new one."<<endl;
-    cout<<"Use 8 or more English letters and numbers, no spaces."<<endl;
-
-    while (true) {
-        string password = readLine("New password: ");
-        bool good = password.size()>=8&&password.size()<=128&&password != "Teach2026!";
-
-        for (int i = 0; i<(int)password.size(); i++) {
-            if (password[i]<=' '||password[i]>'~') good = false;
-        }
-
-        if (good) {
-            accounts.changePassword(password);
-            cout<<"Saved for professor and professor2."<<endl;
-            return;
-        }
-        cout<<"This password is not good, try again."<<endl;
-    }
-}

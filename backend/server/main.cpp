@@ -16,7 +16,6 @@ int main() {
 
         auth::Auth accounts;
         accounts.open();
-        if (settings.wifi&&accounts.demoPassword) askPassword(accounts);
 
         //2.Create server
         web::WebApp app;
