@@ -5,16 +5,6 @@
 
 namespace web {
 
-//The website sends minutes as text (0 = неверное число)
-int readMinutes(const string &text) {
-    if (text.size()>3) return 0;
-
-    for (int i = 0; i<(int)text.size(); i++) {
-        if (text[i]<'0'||text[i]>'9') return 0;
-    }
-
-    return stoi(text);
-}
 
 //1.Close lessons when time is over (проверяем перед каждым запросом)
 void closeOld(Database &db, qr_attendance::Module &qr) {
@@ -44,7 +34,7 @@ void addJournal(WebApp &app, auth::Auth &accounts, const string &address, bool w
 
         string subject = field(body, "subject", 400);
         string date = field(body, "date");
-        int minutes = readMinutes(field(body, "duration"));
+        int minutes = readNumber(field(body, "duration"));
         int group = db.groupId(field(body, "group"), user.accountId);
 
         if (!validDate(date)) return error(400, "Choose a valid session date.");

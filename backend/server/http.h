@@ -73,6 +73,33 @@ inline string field(const Fields &body, const string &key, size_t limit = 128) {
 
     string text = body[key].s();
     if (text.empty()||text.size()>limit) throw invalid_argument("Wrong length: " + key + ".");
+
+    for (unsigned char c : text) {
+        if (c<32||c == 127) throw invalid_argument("Wrong characters: " + key + ".");
+    }
+    if (key == "password") return text;
+
+    //Remove spaces at both ends (телефон часто добавляет пробел)
+    while (!text.empty()&&text[0] == ' ') text.erase(0, 1);
+    while (!text.empty()&&text.back() == ' ') text.pop_back();
+    if (text.empty()) throw invalid_argument("Enter a value: " + key + ".");
     return text;
+}
+
+//The website sends numbers as text (0 = неверное число)
+inline int readNumber(const string &text) {
+    if (text.empty()||text.size()>9) return 0;
+
+    for (int i = 0; i<(int)text.size(); i++) {
+        if (text[i]<'0'||text[i]>'9') return 0;
+    }
+
+    return stoi(text);
+}
+
+inline int idField(const Fields &body, const string &key) {
+    int id = readNumber(field(body, key));
+    if (id == 0) throw invalid_argument("Wrong number: " + key + ".");
+    return id;
 }
 }

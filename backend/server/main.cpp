@@ -2,6 +2,7 @@
 #include "journal.h"
 #include "login.h"
 #include "pages.h"
+#include "people.h"
 #include "settings.h"
 #include <iostream>
 
@@ -22,10 +23,11 @@ int main() {
         app.loglevel(crow::LogLevel::Warning);
         app.exception_handler(web::onError);
 
-        //3.Add addresses (сайт, вход, занятия)
+        //3.Add addresses (сайт, вход, занятия, студенты)
         addPages(app);
         web::addLogin(app, accounts);
         web::addJournal(app, accounts, address, settings.wifi);
+        web::addPeople(app, accounts);
 
         //4.Start
         cout<<endl<<"Open in browser: "<<address<<endl;

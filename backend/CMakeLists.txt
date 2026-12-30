@@ -61,7 +61,7 @@ if(NOT TARGET records)
 endif()
 
 #6.Full server
-target_sources(backend_server PRIVATE server/auth.cpp server/passwords.cpp server/journal.cpp "${TEAM}/src/statistics.cpp")
+target_sources(backend_server PRIVATE server/auth.cpp server/passwords.cpp server/journal.cpp server/people.cpp "${TEAM}/src/statistics.cpp")
 target_include_directories(backend_server PRIVATE server)
 target_link_libraries(backend_server PRIVATE records qr bcrypt)
 if(MSVC)

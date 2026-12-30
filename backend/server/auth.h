@@ -44,6 +44,14 @@ struct Auth {
     bool hasDemoPassword();
     void changePassword(const string &password);
 
+    void createProfessor(const string &name, const string &username, const string &password);
+    void saveWidgets(int id, const string &widgets);
+    //Code for a new student, works 24 hours (код приглашения)
+    string invite(int studentId);
+    string activate(const string &number, const string &code, const string &username,
+                    const string &password, const string &ip);
+    string newToken(int accountId);
+
     bool tooManyTries(const string &ip);
     void addTry(const string &ip);
 
