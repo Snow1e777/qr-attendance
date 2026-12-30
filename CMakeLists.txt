@@ -11,3 +11,6 @@ endif()
 add_executable(qr_demo qr_demo.cpp)
 
 include(qr/qr.cmake)
+
+enable_testing()
+add_subdirectory(backend)
