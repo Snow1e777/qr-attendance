@@ -1,5 +1,6 @@
 #pragma once
 #include "auth.h"
+#include "crow.h"
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -19,7 +20,21 @@ inline string readLine(const string &question) {
     return text;
 }
 
-//1.Mode and IP (телефон должен быть в той же сети)
+//1.Find IP of this computer (пусто = не нашли)
+inline string findIp() {
+    try {
+        //Windows chooses the network for this address, nothing is sent (ничего не отправляем)
+        asio::io_context io;
+        asio::ip::udp::socket socket(io);
+        socket.connect(asio::ip::udp::endpoint(asio::ip::make_address("8.8.8.8"), 53));
+        return socket.local_endpoint().address().to_string();
+    }
+    catch (const asio::system_error&) {
+        return "";
+    }
+}
+
+//2.Mode and IP (телефон должен быть в той же сети)
 inline Settings askSettings() {
     Settings settings;
 
@@ -32,14 +47,23 @@ inline Settings askSettings() {
 
     if (mode == "2") {
         settings.wifi = true;
-        cout<<endl<<"Run ipconfig and find IPv4 of your Wi-Fi, for example 192.168.1.5"<<endl;
-        settings.ip = readLine("Enter IP: ");
+        string found = findIp();
+
+        if (found.empty()) {
+            cout<<endl<<"Run ipconfig and find IPv4 of your Wi-Fi, for example 192.168.1.5"<<endl;
+            settings.ip = readLine("Enter IP: ");
+        }
+        else {
+            cout<<endl<<"Found IP: "<<found<<endl;
+            settings.ip = readLine("Press Enter to use it or type another: ");
+            if (settings.ip.empty()) settings.ip = found;
+        }
     }
 
     return settings;
 }
 
-//2.New password for Wi-Fi (старый пароль есть в коде, его все знают)
+//3.New password for Wi-Fi (старый пароль есть в коде, его все знают)
 inline void askPassword(auth::Auth &accounts) {
     cout<<endl<<"Professor still has the demo password, choose a new one."<<endl;
     cout<<"Use 8 or more English letters and numbers, no spaces."<<endl;
