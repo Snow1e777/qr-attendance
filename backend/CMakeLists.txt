@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.20)
+project(Backend LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+#1.Check lessons (можно запустить отдельно)
+add_executable(lessons_test tests/lessons_test.cpp src/lessons.cpp)
+target_include_directories(lessons_test PRIVATE src)
+enable_testing()
+add_test(NAME lessons COMMAND lessons_test)
