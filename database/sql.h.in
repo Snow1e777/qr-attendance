@@ -1,0 +1,4 @@
+#pragma once
+// CMake copies our SQL files into these two strings.
+constexpr const char* schemaSql = R"SQL(@SCHEMA@)SQL";
+constexpr const char* demoSql = R"SQL(@DEMO@)SQL";
