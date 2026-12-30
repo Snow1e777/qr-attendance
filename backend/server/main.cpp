@@ -1,5 +1,6 @@
 #include "crow.h"
 #include "lessons.h"
+#include "pages.h"
 #include <iostream>
 #include <string>
 #include <vector>
@@ -56,9 +57,18 @@ int main() {
     crow::SimpleApp app;
     app.loglevel(crow::LogLevel::Warning);
 
-    //3.Check that server works (проверка в браузере)
-    CROW_ROUTE(app, "/")([] {
-        return "QR Attendance server is working";
+    //3.Website (готовый сайт из папки website)
+    addPages(app);
+
+    //No accounts yet (пока все гости, вход будет после базы)
+    CROW_ROUTE(app, "/api/me")([] {
+        crow::json::wvalue data;
+        data["role"] = "guest";
+        return crow::response(data);
+    });
+
+    CROW_ROUTE(app, "/api/login").methods(crow::HTTPMethod::POST)([] {
+        return error(503, "Sign in is not ready yet.");
     });
 
     //4.Create lesson (POST = сайт отправляет форму)

@@ -21,3 +21,11 @@ endif()
 if(MSVC)
     target_compile_options(backend_server PRIVATE /bigobj /utf-8)
 endif()
+
+#3.Website (сайт участника 4, копируем рядом с exe если он есть)
+set(SITE "${CMAKE_CURRENT_SOURCE_DIR}/../website")
+if(EXISTS "${SITE}/index.html")
+    add_custom_target(copy_website ALL
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${SITE}" "$<TARGET_FILE_DIR:backend_server>/website")
+    add_dependencies(backend_server copy_website)
+endif()
