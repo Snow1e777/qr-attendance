@@ -5,7 +5,6 @@
 namespace auth {
 void Auth::open() {}
 bool Auth::isDemo() { return false; }
-void Auth::changePassword(const string&) {}
 User Auth::findUser(const string&) { return User(); }
 void Auth::logout(const string&) {}
 

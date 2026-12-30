@@ -80,25 +80,6 @@ bool Auth::hasDemoPassword() {
     return sameText(hash, columnText(query.get(), 0));
 }
 
-//Both professors get the new password (старые входы удаляются)
-void Auth::changePassword(const string &password) {
-    int ids[] = {0, -1};
-    Transaction change(db);
-
-    for (int id : ids) {
-        string salt = randomHex(16);
-        Statement update(db, "UPDATE accounts SET password_hash = ?, salt = ? WHERE id = ?");
-        update.bindText(1, passwordHash(password, salt));
-        update.bindText(2, salt);
-        update.bindInt(3, id);
-        update.step();
-    }
-
-    execute(db, "DELETE FROM sessions WHERE account_id<=0");
-    change.commit();
-    demoPassword = false;
-}
-
 //3.Wrong passwords (10 ошибок в минуту с одного адреса)
 bool Auth::tooManyTries(const string &ip) {
     for (int i = 0; i<(int)tries.size(); i++) {

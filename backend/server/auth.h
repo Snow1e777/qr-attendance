@@ -42,7 +42,6 @@ struct Auth {
     void addAccount(int id, const string &name, const string &username, const string &password);
     bool activated(int studentId);
     bool hasDemoPassword();
-    void changePassword(const string &password);
 
     void createProfessor(const string &name, const string &username, const string &password);
     void saveWidgets(int id, const string &widgets);
