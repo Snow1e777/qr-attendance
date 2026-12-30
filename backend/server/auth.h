@@ -35,11 +35,14 @@ struct Tries {
 struct Auth {
     sqlite3 *db = nullptr;
     vector<Tries> tries;
+    bool demoPassword = false; //professor password was not changed
 
     void open();
     bool isDemo();
     void addAccount(int id, const string &name, const string &username, const string &password);
     bool activated(int studentId);
+    bool hasDemoPassword();
+    void changePassword(const string &password);
 
     bool tooManyTries(const string &ip);
     void addTry(const string &ip);

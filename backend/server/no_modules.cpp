@@ -4,6 +4,7 @@
 namespace auth {
 void Auth::open() {}
 bool Auth::isDemo() { return false; }
+void Auth::changePassword(const string&) {}
 User Auth::findUser(const string&) { return User(); }
 void Auth::logout(const string&) {}
 
@@ -13,5 +14,5 @@ string Auth::login(bool, const string&, const string&, const string&) {
 }
 
 namespace web {
-void addJournal(WebApp&, auth::Auth&, const string&) {}
+void addJournal(WebApp&, auth::Auth&, const string&, bool) {}
 }

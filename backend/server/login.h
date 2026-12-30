@@ -48,10 +48,9 @@ inline void addLogin(WebApp &app, auth::Auth &accounts) {
         Json data;
 
         if (!user.signedIn) {
-            bool demo = accounts.isDemo();
             data["role"] = "guest";
-            data["demo"] = demo;
-            data["demoStudent"] = demo;
+            data["demo"] = accounts.demoPassword;
+            data["demoStudent"] = accounts.isDemo();
             return data;
         }
 

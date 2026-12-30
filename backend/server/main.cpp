@@ -2,19 +2,20 @@
 #include "journal.h"
 #include "login.h"
 #include "pages.h"
+#include "settings.h"
 #include <iostream>
 
 using namespace std;
 
 int main() {
-    string ip = "127.0.0.1"; //only this computer (пока без телефонов)
-    int port = 18080;
-    string address = "http://" + ip + ":" + to_string(port);
-
     try {
-        //1.Open database (аккаунты)
+        //1.Mode, IP and database (вопросы в консоли)
+        Settings settings = askSettings();
+        string address = "http://" + settings.ip + ":" + to_string(settings.port);
+
         auth::Auth accounts;
         accounts.open();
+        if (settings.wifi&&accounts.demoPassword) askPassword(accounts);
 
         //2.Create server
         web::WebApp app;
@@ -24,13 +25,17 @@ int main() {
         //3.Add addresses (сайт, вход, занятия)
         addPages(app);
         web::addLogin(app, accounts);
-        web::addJournal(app, accounts, address);
+        web::addJournal(app, accounts, address, settings.wifi);
 
         //4.Start
-        cout<<"Server: "<<address<<endl;
+        cout<<endl<<"Open in browser: "<<address<<endl;
         cout<<"Press Ctrl+C to stop"<<endl;
         //concurrency(2) = one thread for requests (по очереди, без mutex)
-        app.bindaddr(ip).port(port).concurrency(2).run();
+        app.bindaddr(settings.ip).port(settings.port).concurrency(2).run();
+    }
+    catch (const asio::system_error&) {
+        cout<<"Cannot start. Check the IP."<<endl;
+        return 1;
     }
     catch (const exception &e) {
         cout<<"Error: "<<e.what()<<endl;

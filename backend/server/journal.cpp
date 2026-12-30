@@ -21,7 +21,7 @@ void closeOld(Database &db, qr_attendance::Module &qr) {
     for (int id : db.expireLessons()) qr.close(to_string(id));
 }
 
-void addJournal(WebApp &app, auth::Auth &accounts, const string &address) {
+void addJournal(WebApp &app, auth::Auth &accounts, const string &address, bool wifi) {
     //static = created once and lives until the end (один раз на весь сервер)
     static Database db(DATA_FILE);
     static qr_attendance::Module qr;
@@ -80,13 +80,13 @@ void addJournal(WebApp &app, auth::Auth &accounts, const string &address) {
     });
 
     //5.QR picture and check in (студент отмечается сам)
-    CROW_ROUTE(app, "/lesson/<int>/qr.png")([&accounts, address](const request &req, int id) {
+    CROW_ROUTE(app, "/lesson/<int>/qr.png")([&accounts, address, wifi](const request &req, int id) {
         closeOld(db, qr);
         auth::User user = needProfessor(accounts, req);
         Session lesson = lessonById(db, id, user.accountId);
         if (lesson.closed) return error(410, "Check-in has ended.");
 
-        return showCode(qr, id, address, true);
+        return showCode(qr, id, address, !wifi);
     });
 
     CROW_ROUTE(app, "/checkin/<int>").methods(crow::HTTPMethod::POST)([&accounts](const request &req, int id) {

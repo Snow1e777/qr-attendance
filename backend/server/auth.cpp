@@ -38,7 +38,10 @@ void Auth::open() {
     execute(db, "PRAGMA foreign_keys = ON");
 
     Statement accounts(db, "SELECT 1 FROM accounts");
-    if (accounts.step() == SQLITE_ROW) return;
+    if (accounts.step() == SQLITE_ROW) {
+        demoPassword = hasDemoPassword();
+        return;
+    }
 
     //Transaction = all or nothing (при ошибке всё отменится)
     Transaction change(db);
@@ -47,6 +50,7 @@ void Auth::open() {
     addAccount(-1, "Second Professor", "professor2", "Teach2026!");
     addAccount(1, "", "student", "Learn2026!");
     change.commit();
+    demoPassword = true;
 }
 
 bool Auth::isDemo() {
@@ -59,6 +63,34 @@ bool Auth::activated(int studentId) {
     Statement query(db, "SELECT 1 FROM accounts WHERE student_id = ?");
     query.bindInt(1, studentId);
     return query.step() == SQLITE_ROW;
+}
+
+//Compare with the password from the code (пароль ещё старый?)
+bool Auth::hasDemoPassword() {
+    Statement query(db, "SELECT password_hash, salt FROM accounts WHERE id = 0");
+    if (query.step() != SQLITE_ROW) return false;
+
+    string hash = passwordHash("Teach2026!", columnText(query.get(), 1));
+    return sameText(hash, columnText(query.get(), 0));
+}
+
+//Both professors get the new password (старые входы удаляются)
+void Auth::changePassword(const string &password) {
+    int ids[] = {0, -1};
+    Transaction change(db);
+
+    for (int id : ids) {
+        string salt = randomHex(16);
+        Statement update(db, "UPDATE accounts SET password_hash = ?, salt = ? WHERE id = ?");
+        update.bindText(1, passwordHash(password, salt));
+        update.bindText(2, salt);
+        update.bindInt(3, id);
+        update.step();
+    }
+
+    execute(db, "DELETE FROM sessions WHERE account_id<=0");
+    change.commit();
+    demoPassword = false;
 }
 
 //3.Wrong passwords (10 ошибок в минуту с одного адреса)
