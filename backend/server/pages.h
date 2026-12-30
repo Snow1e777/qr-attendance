@@ -1,5 +1,5 @@
 #pragma once
-#include "crow.h"
+#include "http.h"
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -28,7 +28,7 @@ struct SiteFile {
     string name, type;
 };
 
-inline void addPages(crow::SimpleApp &app) {
+inline void addPages(web::WebApp &app) {
     //2.Pages (HTML один, нужную страницу выбирает JavaScript)
     string pages[] = {"/", "/index.html", "/professor", "/student", "/lessons",
                       "/students", "/groups", "/reports", "/history"};
